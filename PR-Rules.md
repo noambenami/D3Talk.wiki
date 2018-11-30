@@ -1,0 +1,47 @@
+This page captures basic rules that we do not yet have static analysis checks for. It is intended to be a living list that is regularly updated/mutated as our skills evolve.
+
+- **Single Responsibility**: All modules and functions _must_ have a single, clear responsibility. Functions should be no longer that ~20 lines of code. Modules should have no more than ~20 functions. Practice continuous refactoring to keep things clean.
+
+  - *Classes are Transformers*: <ins>We view code as the implementation of data transformations. Nothing more, nothing less.</ins> Every class/module in a system should be responsible for the transformation of data from one domain to another, _and no more_. E.g. a service providing configuration information stored in local storage is a transformer from the local storage string to a javascript object. A react container component transforms state to a component tree, while a react visual component transforms props to markup. A REST endpoint transforms an HTTP request to a response object.
+
+  - *Transformation Domains are Documented Clearly*: Every class and module, therefore, begins with an explanation of its purpose, along with the source and target domains. Once a class starts including more than the source and target domains, it is a sign that a refactoring is necessary.
+
+- **Layering**: Code should be logically layered in vertical slices corresponding to coarse-grained transformation domains. For example, UI -> Business Logic -> Storage. Layers should only call _down_, never up: A call up from a lower layer couples the layers and makes the system brittle and difficult to test.
+
+- **Least Knowledge**: Methods should never receive more data than they need to perform their work. This improves testability, lowers coupling, and encourages intentional object design.
+
+- **Favor functional iteration**: Do _not_ use while/do/for..in loops when you can compose chains of map, reduce, filter and other functional methods. Unlike the very general language-level constructs, these methods are composable, compact, and communicate intent more clearly. For example, a map function implies a data projection behavior, whereas a reduce implies a reduction of arity, e.g. the reduction of an array to a numerical value such as an average or count.
+
+- **DO NOT NEST**: Computed values should always be explicitly stored into a variable with a meaningful name. For example: if(a && b || !c) { ... } is unacceptable. Ditto const d = A && b || !c ? 'foo' : 'bar'. In both of these cases, business rules are written in a way that is undocumented. Store the check in a variable that communicates the business intent. E.g. this is also wrong: const aAndBOrNotC = a && b || !c. Such a variable name provides no value at all to readers. Instead, derive the name from the meaning, for example: 
+const hasWriteAccess = a && b || !c. Subsequent code then becomes:
+if (hasWriteAccess) { ... }. 
+Which is enormously better.
+
+- **Do not Copy & Paste**: Any repeated code sections will be scrutinized as they are strong signals of code smells and technical debt. Roughly 50-70% of copy and paste behavior results in a bug down the road. Nearly 100% results in technical debt, usually in the next development cycle.
+
+- **Denormalization is a Last Resort**: Multiple copies of identical state in different structure is usually a bug farm. Be intentional about keeping application data normalized.
+
+- **Object Construction is a Distinct Responsibility**: Most of us have been conditioned by the presence of constructors in classes to allow classes to construct instances of themselves. For example, a class that pulls its own configuration from a configuration file. Such anti-patterns make it hard to subsequently construct those objects in other ways and represent a violation of single responsibility. Favor the creation of lightweight factories for stateful objects. 
+
+- **Testing**
+
+   - **The Golden Rule**: Hold test code to as high, or higher, a bar as production code. Test code _is_ production code because test failure can result in blockage and test coverage issues can result in bugs in production.
+   - **Refactor for Testability**: If a module is difficult to test, simplify and refactor it. Remember, pure components are the ideal test target.
+   - **Do not Copy & Paste Test Code**: Most test code contains repeated patterns and it is very tempting to copy and paste code in order to create a new test that covers new scenarios. Such code will get rejected at PR time. Focus on factoring out common test patterns and favor data-driven tests that execute the same test case against different datasets. All modern testing frameworks have built-in support for such tests.
+
+  - **Testing Components**: React components should be tested as black boxes. Tests should avoid touching internal component state or calling component lifecycle methods directly. Instead, components should be mounted, their environment should be carefully mocked, and assertions made about their rendered output.
+    - **Automation**: Integration tests should never call a selector directly. All interaction with components under tests should be done through page/model objects. This ensures normalization of DOM navigation and enables efficient code coverage maintenance. Plus, it's more fun than crafting selectors all day.
+    - **Transformation**: Integration tests should only automate objects, and not transform queried objects. Such queries should be delegated to the page/model object. For example, transforming a list of links into an array of name/url objects.
+
+- **Comments**
+  - *The Bar*: Comments are *critical* to the maintainability of a codebase. While most engineers are used to either not writing comments at all (E.g. https://github.com/mulesoft/edge-security-policies-ui/blob/develop/src/convertors/ListConvertors.js) or writing very sparse comments (E.g. https://github.com/mulesoft/api-manager-web/blob/master/app/admin/scripts/services/alertService.js) we hold a standard that is one step below that of serious frameworks (E.g. https://github.com/aspnet/EntityFrameworkCore/blob/master/src/EFCore/DbContext.cs.)
+  - *The Right Amount*: Comments should be as short, but as complete as possible. They should provide context on why the decisions implicit in a body of code were made. They should also provide a high-level explanation of what code does if there is anything being done that is not obvious. It is up to the PR reviewer to decide what is not obvious and keep the comment bar very high.
+  - *Aggressively Linked*: Comments should whenever possible, link to internal or external references. Exotic usage of a library, for example, should link to the article where the usage was found - be it on github or stackoverflow or elsewhere. API calls should link to the external API documentation portal. You don't need to go crazy with this, but we've repeatedly found that such links are incredibly useful for understanding how external systems are used, especially when they are used in subtle ways.
+  - *Useful for Building Context*: We have all gone back to code we wrote in the past and not understood what on earth we were thinking. For code we did not write, building context can be even harder. Similar problems arise with comments, where we go back to comments we wrote in the dark past and cannot understand what we were saying. Again, it is part of the job of the PR reviewer to closely inspect comment, and ensure that a person who does not have full context on the code can read them and understand whatever information is intended to be communicated. As engineers, we are not trained in the art of documentation and communication, and so this is a muscle that will need to be developed and will require a commitment to code comment quality. The payoff is the long-term maintainability of the code.
+  - *Comments in Test Suites*: There are few places where things can get as absurdly hairy as in test suites, where we often have to bend ourselves into pretzels in order to test things properly. The ideal solution involves code that is perfectly testable. The real world demands that we hold test code to as high a bar, from a code documentation point of view, as our production code. Again, the payoff is the ability to own, maintain, and evolve our codebase over time, rather than banging our heads against lines of code that break the second we, for example, add an asynchronous call to the code under test.
+
+- **React Components**: 
+  -*Derived Values*: If you need to derive values from props, do it in the constructor and store the results. Props are immutable and computations over them can cause unnecessary re-renders. Phrased otherwise, computations over props should not be done in the render() method. 
+  -*Async*: Never make web requests directly from a react component or a redux action. This coupling bolts the UI to the API and prevents code reuse. Implement standalone client SDKs for any remote service and inject these SDKs into actions using factories that create configured instances of each SDK.
+
+- **UI Development**: See [Platform UI Guidelines](./UI-Guidelines).
