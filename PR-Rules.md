@@ -41,7 +41,5 @@ Which is enormously better.
   - *Comments in Test Suites*: There are few places where things can get as absurdly hairy as in test suites, where we often have to bend ourselves into pretzels in order to test things properly. The ideal solution involves code that is perfectly testable. The real world demands that we hold test code to as high a bar, from a code documentation point of view, as our production code. Again, the payoff is the ability to own, maintain, and evolve our codebase over time, rather than banging our heads against lines of code that break the second we, for example, add an asynchronous call to the code under test.
 
 - **React Components**: 
-  -*Derived Values*: If you need to derive values from props, do it in the constructor and store the results. Props are immutable and computations over them can cause unnecessary re-renders. Phrased otherwise, computations over props should not be done in the render() method. 
-  -*Async*: Never make web requests directly from a react component or a redux action. This coupling bolts the UI to the API and prevents code reuse. Implement standalone client SDKs for any remote service and inject these SDKs into actions using factories that create configured instances of each SDK.
-
-- **UI Development**: See [Platform UI Guidelines](./UI-Guidelines).
+  - *Derived Values*: If you need to derive values from props, do it in the constructor and store the results. Props are immutable and computations over them can cause unnecessary re-renders. Phrased otherwise, computations over props should not be done in the render() method. 
+  - *Async*: Never make web requests directly from a react component or a redux action. This coupling bolts the UI to the API and prevents code reuse. Implement standalone client SDKs for any remote service and inject these SDKs into actions using factories that create configured instances of each SDK.
