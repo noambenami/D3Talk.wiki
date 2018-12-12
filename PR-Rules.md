@@ -1,5 +1,7 @@
 This page captures basic rules that we do not yet have static analysis checks for. It is intended to be a living list that is regularly updated/mutated as our skills evolve.
 
+- **Self PR Review**: Before sending out a PR review, review it yourself. You'll be surprised by what you find.
+
 - **Single Responsibility**: All modules and functions _must_ have a single, clear responsibility. Functions should be no longer that ~20 lines of code. Modules should have no more than ~20 functions. Practice continuous refactoring to keep things clean.
 
   - *Classes are Transformers*: <ins>We view code as the implementation of data transformations. Nothing more, nothing less.</ins> Every class/module in a system should be responsible for the transformation of data from one domain to another, _and no more_. E.g. a service providing configuration information stored in local storage is a transformer from the local storage string to a javascript object. A react container component transforms state to a component tree, while a react visual component transforms props to markup. A REST endpoint transforms an HTTP request to a response object.
