@@ -46,3 +46,6 @@ Which is enormously better.
   - *Derived Values*: If you need to derive values from props, do it in the constructor and store the results. Props are immutable and computations over them can cause unnecessary re-renders. Phrased otherwise, computations over props should not be done in the render() method. 
   - *Async*: Never make web requests directly from a react component or a redux action. This coupling bolts the UI to the API and prevents code reuse. Implement standalone client SDKs for any remote service and inject these SDKs into actions using factories that create configured instances of each SDK.
   - *Visual Components*: Must _always_ be pure! Do not perform side effects, api calls, or any other async task in a visual components. The principle is that such components should be reusable by anyone, anywhere simply via property settings. Everything else goes into the container components. For a good example of this, see the ShellUI component in anypoint-platform-ui.
+
+- ** Give Praise **:
+  - See something awesome, clever, or otherwise cool? Give props in PR comments. Much nicer to see a few "this is cool!" comments in a PR than nothing but a wall of criticism, no matter how politely phrased.
