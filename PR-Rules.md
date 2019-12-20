@@ -25,6 +25,26 @@ Which is enormously better.
 
 - **Object Construction is a Distinct Responsibility**: Most of us have been conditioned by the presence of constructors in classes to allow classes to construct instances of themselves. For example, a class that pulls its own configuration from a configuration file. Such anti-patterns make it hard to subsequently construct those objects in other ways and represent a violation of single responsibility. Favor the creation of lightweight factories for stateful objects. 
 
+- **Write More Functions!/Const is Always Possible**: Consider the following code:
+```
+let x = 1;
+if (someCondition) {
+   x = 2;
+} else if (someOtherCondition) {
+   x = 3;
+}
+```
+The above indicates insufficient factoring of code into functions, and the forced use of "let" is a symptom of that. A simple rewrite cleans things up:
+```
+const computeX = () => { 
+  if (someCondition) return 2;
+  if (someOtherCondition) return 3;
+  return 1;
+}
+
+const x = computeX();
+```
+
 - **Testing**
 
    - **The Golden Rule**: Hold test code to as high, or higher, a bar as production code. Test code _is_ production code because test failure can result in blockage and test coverage issues can result in bugs in production.
